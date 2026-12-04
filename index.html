@@ -40,6 +40,15 @@
                 <button id="resume" type="button" disabled>Reanudar tras STOP manual</button>
             </section>
         </div>
+        <section aria-labelledby="bleTitle">
+            <h2 id="bleTitle">Bluetooth del ESP32</h2>
+            <p id="bleStatus" role="status">Desconectado</p>
+            <div class="actions">
+                <button id="connectBle" type="button">Conectar ESP32</button>
+                <button id="disconnectBle" type="button" disabled>Desconectar ESP32</button>
+            </div>
+            <p>Banco de pruebas con LED. Conecta el ESP32 antes de activar la cámara o usar los controles.</p>
+        </section>
         <section aria-labelledby="eventsTitle">
             <h2 id="eventsTitle">Registro de eventos</h2>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Últimos 100 eventos">
@@ -65,7 +74,7 @@
                 <dt>Último estado de cámara</dt><dd id="cameraDiagnostic"></dd>
             </dl>
             <p>Activa la cámara y presenta una tarjeta impresa de frente. Retírala y revisa el comando y el registro. Combina dos tarjetas para comprobar el conflicto y añade STOP para verificar su prioridad.</p>
-            <p>La parada es lógica. Un robot conectado necesitará un watchdog independiente en el firmware para la parada física.</p>
+            <p>La parada es lógica. El firmware de banco dispone de un watchdog para apagar los LED de movimiento al perder órdenes.</p>
         </section>
     </main>
 </body>

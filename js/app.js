@@ -1,3 +1,4 @@
+import { createBle } from './ble.js';
 import { createCamera } from './camera.js';
 import { createEventLog } from './events.js';
 import { bindManual } from './manual.js';
@@ -7,10 +8,12 @@ import { renderCards, renderControls, showCommand } from './ui.js';
 
 const get = id => document.getElementById(id);
 const log = createEventLog(get('eventLog'));
+let ble;
 const safety = createSafety({
     onEvent(event) {
         showCommand(get('commandDisplay'), get('securityText'), event);
         log(event);
+        ble?.submit(event.command);
     },
 });
 const panel = get('manualControls');
@@ -57,6 +60,19 @@ async function start() {
     }
 }
 
+ble = createBle({
+    bluetooth: navigator.bluetooth,
+    canConnect: () => !document.hidden,
+    onStatus(status, message) {
+        get('bleStatus').textContent = message;
+        get('connectBle').disabled = status !== 'idle';
+        get('disconnectBle').disabled = status === 'idle';
+        if (status !== 'connecting') disconnect(status === 'connected' ? 'Inicio de sesión BLE en STOP' : message);
+    },
+});
+get('connectBle').addEventListener('click', () => void ble.connect());
+get('disconnectBle').addEventListener('click', () => ble.disconnect('ESP32 desconectado'));
+
 get('startCamera').addEventListener('click', start);
 get('stopCamera').addEventListener('click', () => disconnect('Cámara desconectada por el usuario'));
 get('resume').addEventListener('click', () => {
@@ -69,12 +85,15 @@ panel.querySelector('[data-command="STOP"]').addEventListener('click', () => {
 });
 document.addEventListener('visibilitychange', () => {
     safety.visibility(!document.hidden);
-    if (document.hidden) disconnect('Página oculta o cambio de pantalla', true);
+    if (document.hidden) {
+        if (ble.connected) ble.disconnect('Página oculta: BLE desconectado');
+        else disconnect('Página oculta o cambio de pantalla', true);
+    }
 });
 window.addEventListener('pagehide', () => {
     if (!document.hidden) {
         safety.visibility(false);
-        disconnect('Salida de la página', true);
+        ble.disconnect('Salida de la página');
     }
 });
 window.addEventListener('pageshow', () => safety.visibility(!document.hidden));
@@ -91,6 +110,7 @@ get('cameraDiagnostic').textContent = navigator.mediaDevices?.getUserMedia
 
 setInterval(() => {
     safety.tick();
+    void ble.tick();
     if (get('recognitionStatus').textContent === 'Activo' && !safety.cameraRunning) {
         disconnect(safety.state.reason, true);
     }
