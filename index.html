@@ -42,9 +42,11 @@
         </div>
         <section aria-labelledby="bleTitle">
             <h2 id="bleTitle">Bluetooth del ESP32</h2>
+            <p id="bleInstructions">Enciende el ESP32 y activa Bluetooth en Android. Luego confirma y selecciona <strong>ROBOT-01</strong> en la ventana de Chrome.</p>
             <p id="bleStatus" role="status">Desconectado</p>
+            <p id="bleError" role="alert"></p>
             <div class="actions">
-                <button id="connectBle" type="button">Conectar ESP32</button>
+                <button id="connectBle" type="button" aria-describedby="bleInstructions">Confirmar y probar conexión</button>
                 <button id="disconnectBle" type="button" disabled>Desconectar ESP32</button>
             </div>
             <p>Banco de pruebas con LED. Conecta el ESP32 antes de activar la cámara o usar los controles.</p>

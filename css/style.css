@@ -56,6 +56,8 @@ button {
 
 button:focus-visible { outline: 3px solid #1386ad; outline-offset: 3px; }
 button:disabled { opacity: .55; cursor: default; }
+#bleError { color: #a62121; font-weight: 650; }
+#bleError:empty { margin: 0; }
 .btn-manual { touch-action: none; user-select: none; }
 .btn-manual.active { background: #0d3050; box-shadow: inset 0 2px 4px #0006; }
 .btn-manual.stop { background: #a62121; }

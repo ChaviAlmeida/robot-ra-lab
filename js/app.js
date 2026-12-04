@@ -64,10 +64,13 @@ ble = createBle({
     bluetooth: navigator.bluetooth,
     canConnect: () => !document.hidden,
     onStatus(status, message) {
-        get('bleStatus').textContent = message;
-        get('connectBle').disabled = status !== 'idle';
-        get('disconnectBle').disabled = status === 'idle';
-        if (status !== 'connecting') disconnect(status === 'connected' ? 'Inicio de sesión BLE en STOP' : message);
+        const testing = status === 'connecting';
+        const connected = status === 'connected';
+        get('bleStatus').textContent = status === 'error' ? 'Prueba BLE fallida' : message;
+        get('bleError').textContent = status === 'error' ? message : '';
+        get('connectBle').disabled = testing || connected;
+        get('disconnectBle').disabled = !testing && !connected;
+        if (!testing) disconnect(connected ? 'Inicio de sesión BLE en STOP' : message);
     },
 });
 get('connectBle').addEventListener('click', () => void ble.connect());

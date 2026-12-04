@@ -96,6 +96,44 @@ test('la desconexión del dispositivo cancela renovaciones', async () => {
     assert.deepEqual(writes, ['STOP', 'BACK']);
 });
 
+test('la interfaz confirma el enlace después de la escritura inicial de STOP', async () => {
+    const { ble, setWrite, states } = fixture();
+    let finish;
+    setWrite(() => new Promise(resolve => { finish = resolve; }));
+    const connection = ble.connect();
+    await flush();
+    assert.equal(ble.connected, false);
+    assert.match(states.at(-1)[1], /Probando el enlace/);
+    finish();
+    await connection;
+    assert.equal(ble.connected, true);
+    assert.deepEqual(states.at(-1), ['connected', 'Prueba correcta: ESP32 confirmó la escritura de STOP.']);
+});
+
+test('si falla el STOP inicial se muestra el error y se permite reintentar', async () => {
+    const { ble, states, device, setWrite } = fixture();
+    setWrite(() => Promise.reject(new Error('Escritura rechazada')));
+    await ble.connect();
+    assert.equal(ble.connected, false);
+    assert.equal(device.gatt.connected, false);
+    assert.deepEqual(states.at(-1), ['error', 'No se pudo verificar el envío de STOP. Escritura rechazada']);
+    setWrite(() => Promise.resolve());
+    await ble.connect();
+    assert.equal(ble.connected, true);
+});
+
+test('cerrar el selector sin elegir dispositivo muestra un error recuperable', async () => {
+    const states = [];
+    const ble = createBle({
+        bluetooth: { async requestDevice() { throw new DOMException('Cancelled', 'NotFoundError'); } },
+        onStatus: (status, message) => states.push([status, message]),
+    });
+    await ble.connect();
+    assert.equal(ble.connected, false);
+    assert.equal(states.at(-1)[0], 'error');
+    assert.match(states.at(-1)[1], /Bluetooth activo/);
+});
+
 test('web y sketch usan el mismo servicio y característica', () => {
     const sketch = readFileSync(new URL('../firmware/RobotRALabBle/RobotRALabBle.ino', import.meta.url), 'utf8');
     assert.ok(sketch.includes('SERVICE_UUID[] = "' + SERVICE + '"'));

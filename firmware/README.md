@@ -17,7 +17,7 @@ Conecta cada GPIO al ánodo de su LED mediante una resistencia de 330 Ω y conec
 ## Prueba manual
 
 1. Arranca el ESP32. El LED de STOP debe encenderse.
-2. Abre [Robot RA Lab en Cloudflare Pages](https://robot-ra-lab.pages.dev/) en Chrome de Android. Activa Bluetooth, pulsa **Conectar ESP32** y elige **ROBOT-01**.
+2. Abre [Robot RA Lab en Cloudflare Pages](https://robot-ra-lab.pages.dev/) en Chrome de Android. Activa Bluetooth, pulsa **Confirmar y probar conexión** y elige **ROBOT-01** en el selector de Chrome. Espera **Prueba correcta** antes de continuar. Si Chrome cancela la selección o el ESP32 no confirma la escritura de STOP, la página muestra el error y permite volver a probar.
 3. Mantén pulsado cada botón de movimiento y suéltalo. Comprueba que solo un LED esté encendido y que vuelva a STOP al soltar. Pulsa los botones del gripper y comprueba un destello por pulsación.
 4. Activa la cámara y prueba los siete marcadores. Retira el marcador de movimiento para comprobar la parada. Prueba STOP manual mientras sostienes una tarjeta de movimiento.
 5. Mientras esté encendido un LED de movimiento, desactiva Bluetooth en Android. Verifica que el ESP32 vuelva a STOP por desconexión o al vencer el watchdog de 450 ms desde la última orden válida. Vuelve a conectar y confirma que comienza en STOP.
