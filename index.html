@@ -1,31 +1,72 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Robot RA Lab</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #101827;
-            color: white;
-            text-align: center;
-            padding: 60px 20px;
-        }
-        h1 { color: #38bdf8; }
-        .status {
-            display: inline-block;
-            padding: 12px 20px;
-            background: #14532d;
-            border-radius: 8px;
-        }
-    </style>
+    <link rel="stylesheet" href="./css/style.css">
+    <script defer src="./vendor/cv.js"></script>
+    <script defer src="./vendor/aruco.js"></script>
+    <script type="module" src="./js/app.js"></script>
 </head>
 <body>
-    <h1>Robot RA Lab</h1>
-    <p>Entorno educativo de realidad aumentada</p>
-    <div class="status">Sistema web publicado correctamente</div>
-    <p>Próximamente: control RA, tarjetas visuales y conexión BLE.</p>
+    <main class="container">
+        <header>
+            <h1>Robot RA Lab</h1>
+            <p class="subtitle">Control lógico de un robot móvil educativo con tarjetas ArUco</p>
+        </header>
+        <noscript>Activa JavaScript para usar la cámara y los controles.</noscript>
+        <div class="workspace">
+            <section class="camera-section" aria-labelledby="cameraTitle">
+                <h2 id="cameraTitle">Cámara</h2>
+                <video id="video" muted playsinline autoplay aria-label="Vista de la cámara"></video>
+                <div class="actions">
+                    <button id="startCamera" type="button">Activar o reiniciar</button>
+                    <button id="stopCamera" type="button">Desconectar</button>
+                </div>
+                <p role="status">Cámara <strong id="cameraStatusText">Desconectada</strong> · Reconocimiento <strong id="recognitionStatus">Inactivo</strong></p>
+            </section>
+            <section aria-labelledby="controlTitle">
+                <h2 id="controlTitle">Control</h2>
+                <div class="status-panel" role="status">
+                    <span>Comando actual</span>
+                    <strong id="commandDisplay" data-stop="true">STOP</strong>
+                    <span id="securityText">Estado inicial</span>
+                </div>
+                <p>Tarjeta reconocida <strong id="cardName">Ninguna</strong></p>
+                <h3>Control manual</h3>
+                <p>Mantén pulsado para mover. Suelta para detener.</p>
+                <div id="manualControls" class="manual-controls"></div>
+                <button id="resume" type="button" disabled>Reanudar tras STOP manual</button>
+            </section>
+        </div>
+        <section aria-labelledby="eventsTitle">
+            <h2 id="eventsTitle">Registro de eventos</h2>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Últimos 100 eventos">
+                <table>
+                    <thead>
+                        <tr><th>Hora</th><th>Tarjetas</th><th>Comando</th><th>Origen</th><th>Motivo de parada</th></tr>
+                    </thead>
+                    <tbody id="eventLog"></tbody>
+                </table>
+            </div>
+        </section>
+        <section class="printable-cards" aria-labelledby="cardsTitle">
+            <h2 id="cardsTitle">Tarjetas imprimibles</h2>
+            <p>Imprime al 100 % en A4 o carta. Recorta por el contorno de cada tarjeta y conserva el margen blanco alrededor del marcador.</p>
+            <button id="printCards" type="button">Imprimir las siete tarjetas</button>
+            <div id="cardGrid" class="card-grid"></div>
+        </section>
+        <section id="diagnostico" aria-labelledby="diagnosticTitle">
+            <h2 id="diagnosticTitle">Diagnóstico y pruebas</h2>
+            <dl>
+                <dt>Contexto del navegador</dt><dd id="contextDiagnostic"></dd>
+                <dt>Detector</dt><dd id="detectorDiagnostic"></dd>
+                <dt>Último estado de cámara</dt><dd id="cameraDiagnostic"></dd>
+            </dl>
+            <p>Activa la cámara y presenta una tarjeta impresa de frente. Retírala y revisa el comando y el registro. Combina dos tarjetas para comprobar el conflicto y añade STOP para verificar su prioridad.</p>
+            <p>La parada es lógica. Un robot conectado necesitará un watchdog independiente en el firmware para la parada física.</p>
+        </section>
+    </main>
 </body>
 </html>
